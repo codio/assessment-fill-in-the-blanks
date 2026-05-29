@@ -1,0 +1,6 @@
+.show-possible-values-container,
+.show-possible-values-distractors-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

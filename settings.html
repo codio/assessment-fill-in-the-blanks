@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Settings</title>
+  <link type="text/css" rel="stylesheet" href="../assessment-common/settings.css">
+  <link rel="stylesheet" href="./settings.css">
+  <script src="//cdnjs.cloudflare.com/ajax/libs/cash/8.1.5/cash.min.js"></script>
+  <script type="text/javascript" src="../assessment-common/helper.js"></script>
+  <script type="text/javascript" src="./settings.js"></script>
+</head>
+<body>
+<div id="settings-content" class="codio-assessment-settings-content">
+  <div class="codio-assessment-settings-form-control codio-assessment-settings-form-input-container">
+    <label for="instructions" class="codio-assessment-settings-form-label">Instructions</label>
+    <textarea id="instructions" name="instructions" rows="4" class="codio-assessment-settings-form-input"></textarea>
+  </div>
+  <div>
+    <div class="codio-assessment-settings-form-control codio-assessment-settings-form-input-container">
+      <label for="text" class="codio-assessment-settings-form-label">Text</label>
+      <textarea id="text" name="text" rows="4" class="codio-assessment-settings-form-input"></textarea>
+    </div>
+    <div>
+      Example: The correct acronym for the main processor chip in a computer is <<&lt;CPU&gt;>>
+      <a href="https://docs.codio.com/instructors/authoring/assessments/fill-in-blanks.html#fill-in-blanks" target="_blank">Documentation</a>
+    </div>
+  </div>
+  <div class="show-possible-values-container">
+    <div class="codio-assessment-settings-form-control">
+      <div class="codio-assessment-settings-form-toggle-container">
+        <label for="show-possible-values" class="codio-assessment-settings-form-label">Show possible values</label>
+        <label class="codio-assessment-settings-form-toggle-switch">
+          <input type="checkbox" id="show-possible-values">
+          <span class="codio-assessment-settings-form-toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    <div class="show-possible-values-distractors-container hide">
+      <div>
+        If you show students possible values, you can add distractors (wrong answers) to the drop down by listing them in the text area below. One distractor per line
+      </div>
+      <div class="codio-assessment-settings-form-control codio-assessment-settings-form-input-container">
+        <label for="distractors" class="codio-assessment-settings-form-label">Text</label>
+        <textarea id="distractors" name="distractors" rows="4" class="codio-assessment-settings-form-input"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

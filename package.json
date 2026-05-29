@@ -1,0 +1,35 @@
+{
+  "name": "assessment-fill-in-the-blanks",
+  "version": "1.0.0",
+  "description": "",
+  "keywords": [
+    "react",
+    "codio",
+    "assessment"
+  ],
+  "homepage": "https://github.com/codio/assessment-fill-in-the-blanks#readme",
+  "bugs": {
+    "url": "https://github.com/codio/assessment-fill-in-the-blanks/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codio/assessment-fill-in-the-blanks.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "source": "index.html",
+  "scripts": {
+    "start": "parcel",
+    "build": "parcel build"
+  },
+  "dependencies": {
+    "lodash": "^4.18.1",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "react-select": "^5.10.2"
+  },
+  "devDependencies": {
+    "parcel": "^2.16.4"
+  }
+}
