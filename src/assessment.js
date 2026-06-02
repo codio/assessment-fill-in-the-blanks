@@ -1,10 +1,13 @@
-
 import React, {useEffect, useEffectEvent, useState} from 'react'
 import _ from 'lodash'
+
 import {isCorrectAnswer} from "./components/result";
+import parse from './html-parser'
+
+const taskId = location.hash.substring(1)
 
 const getPossibleAnswers = (assessment) => {
-  return _.filter(assessment.source.tokens.text, val => val === 0).length
+  return _.filter(assessment.source.settings.tokens.text, val => val === 0).length
 }
 
 const getInitialValues = (assessment, assessmentOptions, result, state) => {
@@ -43,22 +46,22 @@ const Assessment = () => {
   const [assessmentOptions, setAssessmentOptions] = useState(null);
   const [currentData, setCurrentData] = useState(null);
   const [processing, setProcessing] = useState(false);
-  const [values, setValues] = useState(() => getInitialValues(props))
+  const [values, setValues] = useState(() => null)
   const [possibleAnswers, setPossibleAnswers] = useState(null)
 
   useEffect(() => {
-    const answers = getPossibleAnswers(assessment)
+    const answers = assessment ? getPossibleAnswers(assessment) : null
     setPossibleAnswers(answers)
   }, [assessment]);
 
   const applyState = (data) => {
     setCurrentData(data)
+    const {state, result, ...dataWithoutState} = data
+    dataWithoutState.assessment && setAssessment(dataWithoutState.assessment)
+    dataWithoutState.options && setAssessmentOptions(dataWithoutState.options)
     if (assessmentOptions) {
       return
     }
-    const {state, result, ...dataWithoutState} = data
-    setAssessment(dataWithoutState.assessment)
-    setAssessmentOptions(dataWithoutState.options)
     const values = getInitialValues(
       dataWithoutState.assessment,
       dataWithoutState.options,
@@ -96,19 +99,35 @@ const Assessment = () => {
     window.codioAssessmentsHelper.addBodyHeightListener()
   }, []);
 
-  const onUnblockButton = () => {
-    // todo
+  const onUnblockButton = (event) => {
+    event.preventDefault()
+    codioAssessmentsHelper.send(window.codioAssessmentsHelper.METHODS.UNBLOCK)
   }
 
-  const onResetButton = () => {
-    // todo
+  const onResetButton = (event) => {
+    event.preventDefault()
+    codioAssessmentsHelper.send(window.codioAssessmentsHelper.METHODS.RESET)
   }
 
-  const onCheckButton = () => {
-    // todo
-  }
+  const onCheckButton = useEffectEvent((event) => {
+    event.preventDefault()
+    setProcessing(true)
+    window.codioAssessmentsHelper.send(
+      window.codioAssessmentsHelper.METHODS.SUBMIT_ANSWER,
+      {result: {action: values}}
+    )
+  })
+
+  const saveState = useEffectEvent(() => {
+    window.codioAssessmentsHelper.send(
+      window.codioAssessmentsHelper.METHODS.SET_STATE, {
+        state: {active: values}
+      }
+    )
+  })
 
   const renderGuidance = (answered) => {
+    const {result} = currentData || {}
     const guidance = window.codioAssessmentsHelper.calculateGuidance(
       !assessmentOptions.eduStartedAssignment,
       assessmentOptions.showAsTeacher,
@@ -139,6 +158,120 @@ const Assessment = () => {
     )
   }
 
+  const getAssessmentState = () => {
+    const {source} = assessment
+    const {result} = currentData || {}
+    const {showAsTeacher, showUnblock, owner} = assessmentOptions
+
+    const answered = result?.state && result.state !== window.codioAssessmentsHelper.States.RESET
+    const filledOut = possibleAnswers === _.compact(values).length
+    const answerFullyCorrect = answered && isAnswerFullyCorrect(result, source)
+    const usedAttempts = result?.usedAttempts || 0
+    const canAnswerAgain = !source.maxAttemptsCount || usedAttempts < source.maxAttemptsCount
+    const isDisabled = assessmentOptions.isDisabled || processing || !filledOut ||
+      answered && (!canAnswerAgain || answerFullyCorrect)
+    const showModify = showUnblock && !answered
+    const teacherInStudentsProject = showAsTeacher && !owner
+
+    return {
+      answered,
+      canAnswerAgain,
+      usedAttempts,
+      answerFullyCorrect,
+      isDisabled,
+      showModify,
+      teacherInStudentsProject
+    }
+  }
+
+  const getBlanksText = () => {
+    console.log('getBlanksText', assessment.source.settings)
+    const assessmentState = getAssessmentState()
+    const {source} = assessment
+    const {result} = currentData || {}
+    const {isDisabled, showAsTeacher, showUnblock, eduStartedAssignment} = assessmentOptions
+    const {tokens, rendered, showValues} = source.settings
+    const {blank, regexPositions} = tokens
+    const {answered} = assessmentState
+    let InputComponent = showValues ? Dropdown : Blank
+    const onChange = (index) => onInputChange.bind(this, index)
+    const onBlur = onInputBlur.bind(this)
+    const answerFullyCorrect = answered && isAnswerFullyCorrect(result, source)
+    const usedAttempts = result && result.usedAttempts
+    const canAnswerAgain = !source.maxAttemptsCount || usedAttempts < source.maxAttemptsCount
+    const disableInput = isDisabled || (showUnblock && !answered) || answered && (!canAnswerAgain || answerFullyCorrect)
+
+    let i = 0
+    let nodeKey = 0
+
+    const instructions = [{
+      shouldProcessNode: function (node) {
+        return node.data && node.data.match(/%%%blank%%%/)
+      },
+      processNode: function (node) {
+        const nodes = node.data.split('%%%').map((part, j) => {
+          if (part === 'blank') {
+            let res
+            if (answered && (!canAnswerAgain || answerFullyCorrect)) {
+              const showExpectedAnswer = window.codioAssessmentsHelper.calculateShowExpectedAnswer(
+                eduStartedAssignment,
+                source.showExpectedAnswerOption
+              )
+              const showAnswer = showAsTeacher || showExpectedAnswer
+              const expectedAnswer = (source.expectedAnswers && source.expectedAnswers[i]) ||
+                (result.right && result.right[i])
+              res = (
+                <Result
+                  key={`r-${taskId}-${i}-${j}`}
+                  current={result.current && result.current[i] || ''}
+                  right={(showAnswer && expectedAnswer) || null}
+                />
+              )
+            } else {
+              if (_.includes(regexPositions, i)) {
+                InputComponent = Blank
+              } else {
+                InputComponent = showValues ? Dropdown : Blank
+              }
+              res = (
+                <InputComponent
+                  autoFocus={autoFocus && i === 0}
+                  key={`i-${taskId}-${i}-${j}`}
+                  blanks={blank}
+                  value={values[i]}
+                  onChange={onChange(i)}
+                  onBlur={onBlur}
+                  disabled={disableInput}
+                />
+              )
+            }
+
+            i++
+            return res
+          }
+
+          return (
+            <div
+              key={`p-${taskId}-${i}-${j}`}
+              style={{display: 'inline'}}
+              dangerouslySetInnerHTML={{__html: replaceLastSpaceWithNbsp(part)}}
+            >
+            </div>
+          )
+        })
+
+        nodeKey++
+        return (
+          <div key={`${taskId}-${nodeKey}`} style={{display: 'inline'}}>
+            {nodes}
+          </div>
+        )
+      }
+    }]
+
+    return parse(instructions, rendered)
+  }
+
   if (!assessment) {
     return null
   }
@@ -150,22 +283,12 @@ const Assessment = () => {
     )
   }
 
-  const {source} = assessment
-  const {result} = currentData || {}
-  const {showAsTeacher, useSubmitButtons, showUnblock, owner} = assessmentOptions
+  const assessmentState = getAssessmentState()
 
-  const answered = result?.state && result.state !== window.codioAssessmentsHelper.States.RESET
-  const filledOut = possibleAnswers === _.compact(values).length
-  const answerFullyCorrect = answered && isAnswerFullyCorrect(result, source)
-  const usedAttempts = result?.usedAttempts
-  const canAnswerAgain = !source.maxAttemptsCount || usedAttempts < source.maxAttemptsCount
-  const isDisabled = assessmentOptions.isDisabled || processing || !filledOut ||
-    answered && (!canAnswerAgain || answerFullyCorrect)
-  const showModify = showUnblock && !answered
-  const teacherInStudentsProject = showAsTeacher && !owner
+  const {useSubmitButtons, owner} = assessmentOptions
 
   let unBlockBtn = null
-  if (!teacherInStudentsProject && showModify) {
+  if (!assessmentState.teacherInStudentsProject && assessmentState.showModify) {
     unBlockBtn = (
       <button
         className='unblock-button codio-assessment-button'
@@ -174,7 +297,9 @@ const Assessment = () => {
     )
   }
   let resetBtn = null
-  if (!showModify && answered && owner && !processing && (!canAnswerAgain || answerFullyCorrect)) {
+  if (!assessmentState.showModify && assessmentState.answered &&
+    owner && !processing &&
+    (!assessmentState.canAnswerAgain || assessmentState.answerFullyCorrect)) {
     resetBtn = (
       <button
         className='reset-button codio-assessment-button'
@@ -184,18 +309,18 @@ const Assessment = () => {
   }
 
   let checkBtn = null
-  if (!showModify && useSubmitButtons) {
+  if (!assessmentState.showModify && useSubmitButtons) {
     const caption = window.codioAssessmentsHelper.getButtonCaption(
       assessmentOptions,
       assessment.source.maxAttemptsCount,
-      result?.usedAttempts || 0
+      assessmentState.usedAttempts
     )
 
     checkBtn = (
       <button
         className='check-button codio-assessment-button'
         onClick={onCheckButton}
-        disabled={isDisabled}
+        disabled={assessmentState.isDisabled}
       >
         {caption}
       </button>
@@ -207,11 +332,17 @@ const Assessment = () => {
       {name}
       <div className="codio-assessment-content">
         <div className='codio-assessment-instructions'>
-          <div className='instructions-text'>{assessment.source.settings.instructions}</div>
+          <div
+            className='instructions-text'
+            dangerouslySetInnerHTML={{__html: assessment.source.settings.instructions}}
+          />
+        </div>
+        <div className="codio-assessment-answers">
+          {getBlanksText()}
         </div>
       </div>
       <div className="codio-assessment-guidance-block">
-        {renderGuidance(answered)}
+        {renderGuidance(assessmentState.answered)}
       </div>
       <div className="codio-assessment-footer">
         {unBlockBtn}

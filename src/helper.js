@@ -23,3 +23,7 @@ export const isMarkdownImages = (str) => {
   )
   return _.every(splitted, isMarkdownImage)
 }
+
+export const replaceLastSpaceWithNbsp = (str) => {
+  return _.isString(str) ? str.replace(/ $/, '&nbsp;').replace(/^ /, '&nbsp;') : str
+}

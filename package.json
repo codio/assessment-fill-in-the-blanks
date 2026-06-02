@@ -20,10 +20,11 @@
   "type": "commonjs",
   "source": "index.html",
   "scripts": {
-    "start": "parcel",
-    "build": "parcel build"
+    "start": "parcel --public-url ./",
+    "build": "parcel build --public-url ./"
   },
   "dependencies": {
+    "html-to-react": "^1.7.0",
     "lodash": "^4.18.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",

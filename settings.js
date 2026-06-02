@@ -1,9 +1,18 @@
 (function () {
   const collectSettings = () => {
+    const errors = []
     const instructions = $('#instructions').val()
     const showValues = $('#show-possible-values').is(':checked')
     const distractors = !showValues ? '' : $('#distractors').val()
-    return {instructions, showValues, distractors};
+    const text = $('#text').val()
+
+    !instructions && errors.push('Instructions field must be completed');
+    !text && errors.push('Text field must be completed');
+    if (!text.match(/<<</) || !text.match(/>>>/)) {
+      errors.push('You have not provided Fill in the Blanks fields');
+    }
+
+    return {data: {instructions, showValues, distractors, text}, errors};
   }
 
   const exportSettings = () => {
@@ -14,6 +23,7 @@
   const applySettings = (settings = {}) => {
     $('#instructions').val(settings.instructions || '');
     $('#distractors').val(settings.distractors || '');
+    $('#text').val(settings.text || '');
     $('#show-possible-values').prop('checked', !!settings.showValues);
   }
 
