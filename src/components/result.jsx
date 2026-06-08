@@ -1,6 +1,7 @@
 import _ from 'lodash'
 
 import {isMarkdownImages, isRegExp} from '../helper'
+import Markdown from "./markdown";
 
 const normalizeAnswer = (answer) => answer?.trim().toLowerCase()
 
@@ -66,24 +67,19 @@ const Result = (props) => {
   if (!isCorrect) {
     wrong = (
       <span className='codio-assessment-fib-wrong'>
-          {formatOption(current)}
-        </span>
+        {formatOption(current)}
+      </span>
     )
   }
 
   const ok = isCorrect ? current : right
-  const extraFeedbackFullClass = props.extraFeedbackClass
-    ? props.extraFeedbackClass + (isCorrect ? '-correct' : '-wrong') : ''
-  const extraFeedbackFull = extraFeedbackFullClass ? <i className={extraFeedbackFullClass}></i> : ''
-
   return (
     <span className='codio-fib-simple-wrapper'>
-        {wrong}
+      {wrong}
       <span className='codio-assessment-fib-ok'>
-          {formatOption(ok)}
-        </span>
-      {extraFeedbackFull}
+        {formatOption(ok)}
       </span>
+    </span>
   )
 }
 

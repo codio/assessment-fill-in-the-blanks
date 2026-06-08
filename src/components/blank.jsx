@@ -1,5 +1,4 @@
 import React, {useEffect} from 'react'
-import classNames from 'classnames'
 
 const Blank = (props) => {
   const [value, setValue] = React.useState(props.value || '')
@@ -19,8 +18,8 @@ const Blank = (props) => {
     props.onBlur()
   }
 
-  const inputClasses = classNames(props.inputClassName, 'codio-fib-simple-input')
-  const classes = classNames(props.className, 'codio-fib-simple-wrapper')
+  const inputClasses = `${props.inputClassName || ''} codio-fib-simple-input`
+  const classes = `${props.className || ''} codio-fib-simple-wrapper`
   return (
     <span className={classes}>
         <input
@@ -30,7 +29,6 @@ const Blank = (props) => {
           onChange={onChange}
           onBlur={onBlur}
           disabled={props.disabled}
-          autoFocus={props.autoFocus}
         />
       </span>
   )

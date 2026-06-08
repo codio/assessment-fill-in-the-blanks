@@ -2,9 +2,8 @@ import React, {useEffect} from 'react'
 import _ from 'lodash'
 import Select from 'react-select'
 
-import Markdown from '../../markdown'
+import Markdown from './markdown'
 import {isMarkdownImages} from '../helper'
-import classNames from 'classnames'
 
 const Dropdown = (props) => {
   const [options, setOptions] = React.useState(null)
@@ -28,7 +27,7 @@ const Dropdown = (props) => {
   const getOptions = () => {
     const blanks = _.uniq(props.blanks)
     return _(blanks).flatMap(blank => {
-      return blank.type && blank.type === 'oneOf' ? blank.value : [blank]
+      return blank?.type === 'oneOf' ? blank.value : [blank]
     }).map(val => ({value: val, label: val})).value()
   }
 
@@ -38,7 +37,7 @@ const Dropdown = (props) => {
     }
     return value
   }
-  const inputClasses = classNames(props.inputClassName, 'codio-fib-select')
+  const inputClasses = `${props.inputClassName || ''} codio-fib-select`
   return (
     <Select
       className={inputClasses}

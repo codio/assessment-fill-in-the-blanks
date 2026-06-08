@@ -1,8 +1,11 @@
 import React, {useEffect, useEffectEvent, useState} from 'react'
 import _ from 'lodash'
 
-import {isCorrectAnswer} from "./components/result";
+import Result, {isCorrectAnswer} from "./components/result";
 import parse from './html-parser'
+import Dropdown from "./components/dropdown";
+import Blank from "./components/blank";
+import {calculateTokesInfo, mathjaxRefresh, replaceLastSpaceWithNbsp} from "./helper";
 
 const taskId = location.hash.substring(1)
 
@@ -48,10 +51,17 @@ const Assessment = () => {
   const [processing, setProcessing] = useState(false);
   const [values, setValues] = useState(() => null)
   const [possibleAnswers, setPossibleAnswers] = useState(null)
+  const [tokensInfo, setTokensInfo] = useState(null)
+
+  useEffect(() => {
+    mathjaxRefresh()
+  })
 
   useEffect(() => {
     const answers = assessment ? getPossibleAnswers(assessment) : null
     setPossibleAnswers(answers)
+    const tokensInfo = assessment ? calculateTokesInfo(assessment.source.settings) : null
+    setTokensInfo(tokensInfo)
   }, [assessment]);
 
   const applyState = (data) => {
@@ -107,6 +117,8 @@ const Assessment = () => {
   const onResetButton = (event) => {
     event.preventDefault()
     codioAssessmentsHelper.send(window.codioAssessmentsHelper.METHODS.RESET)
+    saveState([])
+    setValues([])
   }
 
   const onCheckButton = useEffectEvent((event) => {
@@ -118,7 +130,7 @@ const Assessment = () => {
     )
   })
 
-  const saveState = useEffectEvent(() => {
+  const saveState = useEffectEvent((values) => {
     window.codioAssessmentsHelper.send(
       window.codioAssessmentsHelper.METHODS.SET_STATE, {
         state: {active: values}
@@ -184,14 +196,25 @@ const Assessment = () => {
     }
   }
 
+  const onInputChange = (index, value) => {
+    setValues(values => {
+      const newValues = _.clone(values)
+      newValues[index] = value
+      return newValues
+    })
+  }
+
+  const onInputBlur = () => {
+    saveState(values)
+  }
+
   const getBlanksText = () => {
-    console.log('getBlanksText', assessment.source.settings)
     const assessmentState = getAssessmentState()
     const {source} = assessment
     const {result} = currentData || {}
     const {isDisabled, showAsTeacher, showUnblock, eduStartedAssignment} = assessmentOptions
-    const {tokens, rendered, showValues} = source.settings
-    const {blank, regexPositions} = tokens
+    const {rendered, showValues} = source.settings
+    const {blank, regexPositions} = tokensInfo
     const {answered} = assessmentState
     let InputComponent = showValues ? Dropdown : Blank
     const onChange = (index) => onInputChange.bind(this, index)
@@ -235,7 +258,6 @@ const Assessment = () => {
               }
               res = (
                 <InputComponent
-                  autoFocus={autoFocus && i === 0}
                   key={`i-${taskId}-${i}-${j}`}
                   blanks={blank}
                   value={values[i]}
@@ -272,7 +294,7 @@ const Assessment = () => {
     return parse(instructions, rendered)
   }
 
-  if (!assessment) {
+  if (!tokensInfo) {
     return null
   }
 

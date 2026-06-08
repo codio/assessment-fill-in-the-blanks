@@ -17,20 +17,27 @@
   },
   "license": "ISC",
   "author": "",
-  "type": "commonjs",
   "source": "index.html",
   "scripts": {
-    "start": "parcel --public-url ./",
-    "build": "parcel build --public-url ./"
+    "dev": "vite",
+    "build": "vite build"
   },
   "dependencies": {
+    "@mavrin/remark-typograf": "^2.2.0",
     "html-to-react": "^1.7.0",
     "lodash": "^4.18.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
-    "react-select": "^5.10.2"
+    "react-markdown": "^10.1.0",
+    "react-select": "^5.10.2",
+    "rehype-starry-night": "^2.2.0",
+    "remark-breaks": "^4.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
   },
   "devDependencies": {
-    "parcel": "^2.16.4"
+    "@vitejs/plugin-react": "^6.0.2",
+    "vite": "^8.0.16",
+    "vite-bundle-analyzer": "^1.3.8"
   }
 }
