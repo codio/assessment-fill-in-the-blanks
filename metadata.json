@@ -1,0 +1,16 @@
+{
+  "name": "Fill in the Blanks",
+  "type": "assessment",
+  "properties": {
+    "type": "fill-in-the-blanks",
+    "icon": "./icon.svg",
+    "gradingControls": {
+      "points": true,
+      "allowPartialPoints": true,
+      "useMaximumScore": true,
+      "showExpectedAnswer": true,
+      "definedNumberOfAttempts": true,
+      "rationale": true
+    }
+  }
+}

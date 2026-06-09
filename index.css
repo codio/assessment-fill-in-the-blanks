@@ -1,0 +1,101 @@
+.codio-fib-simple-input {
+  font-family: 'Nunito Sans';
+  font-weight: 300;
+  font-size: 1em;
+  display: inline-block;
+  padding: 0 .2em;
+  background-color: #eceff6;
+  border-radius: 2px;
+  line-height: 1.3em;
+  border: 1px solid #898989;
+}
+
+.codio-fib-simple-input:focus {
+  outline: none;
+}
+
+.codio-fib-simple-wrapper {
+  display: inline-flex;
+  p {
+    margin: 2px 0;
+  }
+}
+
+.codio-fib-select {
+  display: inline-grid;
+  margin: 1px 5px;
+}
+
+.codio-fib-select {
+  display: inline-grid;
+  margin: 1px 5px;
+}
+
+.fib-react-select__control {
+  min-height: auto;
+  border: 1px solid #898989;
+}
+
+.fib-react-select__value-container {
+  padding: 0 8px;
+}
+
+.fib-react-select__input {
+  margin: 0 2px;
+}
+
+.fib-react-select__placeholder,
+.fib-react-select__single-value {
+  transform: none;
+  position: relative;
+  line-height: 1.2em;
+  max-width: calc(100% - 4px);
+  min-width: 50px;
+}
+
+.fib-react-select__single-value p {
+  margin: 2px 0;
+}
+
+.fib-react-select__input {
+  padding: 0;
+}
+
+.fib-react-select__indicator {
+  padding: 2px;
+}
+
+.fib-react-select__indicator-separator {
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+.fib-react-select__menu {
+  white-space: nowrap;
+  width: auto;
+  font-size: 0.9em;
+  font-family: 'Nunito Sans', sans-serif;
+}
+
+.fib-react-select__menu-list p {
+  margin: 0;
+}
+
+.fib-react-select__menu-list .fib-react-select__option {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  min-width: 90px;
+}
+
+.codio-assessment-fib-wrong {
+  border-radius: 2px;
+  background-color: #ff9999;
+  border: 1px solid #ff9999;
+  text-decoration: line-through;
+}
+
+.codio-assessment-fib-ok {
+  border-radius: 2px;
+  background-color: #cfecd6;
+  border: 1px solid #cfecd6;
+}

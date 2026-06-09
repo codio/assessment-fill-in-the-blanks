@@ -1,0 +1,43 @@
+{
+  "name": "assessment-fill-in-the-blanks",
+  "version": "1.0.0",
+  "description": "",
+  "keywords": [
+    "react",
+    "codio",
+    "assessment"
+  ],
+  "homepage": "https://github.com/codio/assessment-fill-in-the-blanks#readme",
+  "bugs": {
+    "url": "https://github.com/codio/assessment-fill-in-the-blanks/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codio/assessment-fill-in-the-blanks.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "source": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@mavrin/remark-typograf": "^2.2.0",
+    "html-to-react": "^1.7.0",
+    "lodash": "^4.18.1",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "react-markdown": "^10.1.0",
+    "react-select": "^5.10.2",
+    "rehype-starry-night": "^2.2.0",
+    "remark-breaks": "^4.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.0.2",
+    "vite": "^8.0.16",
+    "vite-bundle-analyzer": "^1.3.8"
+  }
+}
