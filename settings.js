@@ -1,6 +1,6 @@
-import _ from "lodash";
-
 (function () {
+  let instructionsEditor = null
+
   const FIB_TOKENS = {
     REG_EX: 'regEx',
     ONE_OF: 'oneOf'
@@ -26,7 +26,7 @@ import _ from "lodash";
       const leadingText = match[1]
       let blank = match[2]
 
-      if (!_.isEmpty(leadingText)) {
+      if (!leadingText) {
         tokens.text.push(leadingText)
       }
 
@@ -68,7 +68,7 @@ import _ from "lodash";
 
   const collectSettings = () => {
     const errors = []
-    const instructions = $('#instructions').val()
+    const instructions = instructionsEditor.getContent()
     const showValues = $('#show-possible-values').is(':checked')
     const distractors = !showValues ? '' : $('#distractors').val()
     const text = $('#text').val()
@@ -89,7 +89,7 @@ import _ from "lodash";
   }
 
   const applySettings = (settings = {}) => {
-    $('#instructions').val(settings.instructions || '');
+    instructionsEditor.setContent(settings.instructions || '')
     $('#distractors').val(settings.distractors || '');
     $('#text').val(settings._text || '');
     $('#show-possible-values').prop('checked', !!settings.showValues);
@@ -122,6 +122,7 @@ import _ from "lodash";
     window.codioAssessmentsHelper.registerMessageListener(processMessage)
     window.codioAssessmentsHelper.send(window.codioAssessmentsHelper.METHODS.GET_SETTINGS)
     bindEvents()
+    instructionsEditor = window.codioAssessmentsHelper.initializeMarkdownEditor('instructions', 'instructions-command-bar')
   }
 
   window.addEventListener('load', onLoad);
